@@ -1,7 +1,9 @@
+//واجهة لخصائص الكتاب
+//نضع مكانها لاحقا صيغة json
+
 import 'package:flutter/material.dart';
 import '../../../../features/books/presentation/models/book_preview_item.dart';
 
-/// نموذج بيانات مؤقت للعرض فقط ريثما يربط زميلك مع الـ API
 class BookPreviewItem {
   final String id;
   final String title;
@@ -22,4 +24,3 @@ class BookPreviewItem {
   });
 }
 
-/// واجهة زر استعارة الكتب مع قائمة منسدلة لاختيار الكتاب

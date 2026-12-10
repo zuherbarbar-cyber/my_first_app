@@ -1,7 +1,10 @@
+//هذه الواجهة من اجل اضافة الكتاب
+//الطلب الثالث الاجباري
+
 import 'package:flutter/material.dart';
 import 'package:my_first_app/core/theme/app_colors.dart';
 
-/// بيانات الكتاب الجديد التي يجمعها نموذج الإضافة لتمريرها إلى طبقة الربط/API
+
 class NewBookDraft {
   final String title;
   final String category;
@@ -20,19 +23,16 @@ class NewBookDraft {
   });
 }
 
-/// واجهة إضافة كتاب جديد لصاحب المكتبة (UI فقط - جاهزة لربط الـ API)
+
 class AddBookFormCard extends StatefulWidget {
-  /// قائمة التصنيفات المتاحة للاختيار (يمكن تمريرها من الـ API لاحقاً أو من قائمة جاهزة)
+
   final List<String> categories;//API
 
-  /// [API HOOK - نقطة ربط الـ API]
-  /// يستدعيها زميلك بعد التحقق من صحة جميع الحقول لإرسال بيانات الكتاب الجديد إلى الخادم.
-  final Future<void> Function(NewBookDraft draft)? onBookSubmitted;//API
 
-  /// حالة التحميل الخارجية أثناء انتظار رد الخادم.
+  final Future<void> Function(NewBookDraft draft)? onBookSubmitted;//API >> تستدعى بعد التحقق من صحة جميع الحقول لإرسال بيانات الكتاب الجديد إلى الخادم
+
   final bool isLoading;//API
 
-  /// رسالة خطأ قادمة من الخادم (مثلاً: فشل حفظ الكتاب).
   final String? errorMessage;//API
 
   const AddBookFormCard({
@@ -97,8 +97,7 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
       description: _descriptionController.text.trim(),
     );
 
-    // [API HOOK - تمرير بيانات الكتاب الجديد لزميلك لإرسال POST Request للخادم]
-    widget.onBookSubmitted?.call(draft);
+    widget.onBookSubmitted?.call(draft);//API >> data of the new book to server
   }
 
   @override
@@ -117,7 +116,7 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'إضافة كتاب جديد',
+              'Add a new book',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
@@ -126,7 +125,7 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'أدخل تفاصيل الكتاب ليصبح متاحاً للبحث والاستعارة في المكتبة',
+              'Enter book details to be available for search and borrowing in the library',
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -134,19 +133,19 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
             ),
             const SizedBox(height: 20),
 
-            // a. اسم الكتاب
+            // اسم الكتاب
             _buildTitleField(),
             const SizedBox(height: 14),
 
-            // b. التصنيف
+            // التصنيف
             _buildCategoryDropdown(),
             const SizedBox(height: 14),
 
-            // c. اسم المؤلف
+            //  اسم المؤلف
             _buildAuthorField(),
             const SizedBox(height: 14),
 
-            // d. الكمية المتوفرة + e. السعر في صف واحد مرتب
+            //الكمية المتوفرة + السعر في صف واحد
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -157,11 +156,11 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
             ),
             const SizedBox(height: 14),
 
-            // f. إضافة وصف عن الكتاب
+            //إضافة وصف عن الكتاب
             _buildDescriptionField(),
             const SizedBox(height: 12),
 
-            // [API HOOK - عرض رسالة الخطأ القادمة من الخادم]
+            // API >> عرض رسالة الخطأ القادمة من الخادم
             if (widget.errorMessage != null && widget.errorMessage!.isNotEmpty)
               _buildErrorBox(widget.errorMessage!),
 
@@ -178,13 +177,13 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
     return TextFormField(
       controller: _titleController,
       decoration: _fieldDecoration(
-        label: 'اسم الكتاب',
-        hint: 'مثال: Clean Code',
+        label: 'Book name',
+        hint: 'enter book name',
         icon: Icons.book_outlined,
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return 'يرجى إدخال اسم الكتاب';
+          return "Please enter the book's name";
         }
         return null;
       },
@@ -196,8 +195,8 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
       value: _selectedCategory,
       isExpanded: true,
       decoration: _fieldDecoration(
-        label: 'التصنيف',
-        hint: 'اختر تصنيف الكتاب',
+        label: 'classification',
+        hint: "chose book's classification",
         icon: Icons.category_outlined,
       ),
       items: widget.categories.map((category) {
@@ -215,7 +214,7 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
           : (value) => setState(() => _selectedCategory = value),
       validator: (value) {
         if (value == null || value.isEmpty) {
-          return 'يرجى اختيار التصنيف';
+          return "Please enter book's classification";
         }
         return null;
       },
@@ -226,13 +225,13 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
     return TextFormField(
       controller: _authorController,
       decoration: _fieldDecoration(
-        label: 'اسم المؤلف',
-        hint: 'مثال: Robert C. Martin',
+        label: "The author's name",
+        hint: 'author name',
         icon: Icons.person_outline_rounded,
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return 'يرجى إدخال اسم المؤلف';
+          return "Please enter the author:s name";
         }
         return null;
       },
@@ -244,14 +243,14 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
       controller: _quantityController,
       keyboardType: TextInputType.number,
       decoration: _fieldDecoration(
-        label: 'الكمية المتوفرة',
-        hint: 'مثال: 5',
+        label: 'Quantity available',
+        hint: 'quantity is:',
         icon: Icons.inventory_2_outlined,
       ),
       validator: (value) {
         final int? qty = int.tryParse(value?.trim() ?? '');
         if (qty == null || qty < 0) {
-          return 'أدخل رقماً صحيحاً';
+          return 'Enter a right number';
         }
         return null;
       },
@@ -263,14 +262,14 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
       controller: _priceController,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: _fieldDecoration(
-        label: 'السعر',
-        hint: 'مثال: 15.0',
+        label: 'Price',
+        hint: "the price is:",
         icon: Icons.payments_outlined,
       ),
       validator: (value) {
         final double? price = double.tryParse(value?.trim() ?? '');
         if (price == null || price < 0) {
-          return 'أدخل سعراً صحيحاً';
+          return 'Enter a right numberً';
         }
         return null;
       },
@@ -282,13 +281,13 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
       controller: _descriptionController,
       maxLines: 3,
       decoration: _fieldDecoration(
-        label: 'وصف عن الكتاب',
-        hint: 'اكتب نبذة مختصرة عن محتوى الكتاب...',
+        label: 'Description of the book',
+        hint: 'write a book profile',
         icon: Icons.description_outlined,
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return 'يرجى إضافة وصف عن الكتاب';
+          return "Please enter book;s description";
         }
         return null;
       },
@@ -330,7 +329,7 @@ class _AddBookFormCardState extends State<AddBookFormCard> {
       )
           : const Icon(Icons.add_circle_outline_rounded),
       label: Text(
-        widget.isLoading ? 'جاري الإضافة...' : 'إضافة الكتاب إلى المكتبة',
+        widget.isLoading ? 'the book is underway...' : 'Add the book to the library',
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
       ),
       style: ElevatedButton.styleFrom(

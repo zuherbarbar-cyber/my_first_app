@@ -1,3 +1,5 @@
+//الواجهة لانشاء حساب جديد
+
 import 'package:flutter/material.dart';
 import 'package:my_first_app/core/theme/app_colors.dart';
 

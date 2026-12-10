@@ -1,14 +1,14 @@
+//عرض تفاصيل الكتاب
+
 import 'package:flutter/material.dart';
 import 'package:my_first_app/core/theme/app_colors.dart';
 import 'package:my_first_app/features/books/presentation/models/book_preview_item.dart';
 
-/// شاشة عرض تفاصيل الكتاب المختار (UI فقط - جاهزة لربط الـ API)
 class BookDetailsScreen extends StatelessWidget {
-  /// [API HOOK] كائن الكتاب القادم من القائمة أو من طلب GET /books/{id}
-  final BookPreviewItem book;
 
-  /// [API HOOK] يُستدعى عند الضغط على زر الاستعارة (لربطه بطلبية الاستعارة لاحقاً)
-  final VoidCallback? onBorrowPressed;
+  final BookPreviewItem book;//API >> list of books
+
+  final VoidCallback? onBorrowPressed;//API >> called when you press the borrow button
 
   const BookDetailsScreen({
     super.key,
@@ -22,7 +22,7 @@ class BookDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تفاصيل الكتاب'),
+        title: const Text('Book details'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -79,7 +79,7 @@ class BookDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'المؤلف: ${book.author}',
+            'author: ${book.author}',
             style: const TextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,
@@ -93,7 +93,7 @@ class BookDetailsScreen extends StatelessWidget {
             children: [
               _buildTag(book.category, AppColors.primary),
               _buildTag(
-                isAvailable ? 'متوفر للاستعارة' : 'غير متوفر حالياً',
+                isAvailable ? 'Available for borrowing' : 'Not available currently',
                 isAvailable ? const Color(0xFF1B7F4C) : const Color(0xFFB42318),
               ),
             ],
@@ -103,7 +103,6 @@ class BookDetailsScreen extends StatelessWidget {
     );
   }
 
-  /// شارة صغيرة لعرض التصنيف أو حالة التوفر
   Widget _buildTag(String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -122,23 +121,23 @@ class BookDetailsScreen extends StatelessWidget {
     );
   }
 
-  /// صف السعر والكمية المتوفرة
+  //the price and quantity
   Widget _buildInfoRow() {
     return Row(
       children: [
         Expanded(
           child: _buildStatBox(
             icon: Icons.payments_outlined,
-            label: 'السعر',
-            value: '${book.price.toStringAsFixed(0)} ل.س',
+            label: 'Price',
+            value: '${book.price.toStringAsFixed(0)}s.p',
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatBox(
             icon: Icons.inventory_2_outlined,
-            label: 'الكمية المتوفرة',
-            value: '${book.availableCount} نسخة',
+            label: 'Available quantity',
+            value: '${book.availableCount} copy',
           ),
         ),
       ],
@@ -179,7 +178,7 @@ class BookDetailsScreen extends StatelessWidget {
     );
   }
 
-  /// بطاقة وصف الكتاب
+  // the description
   Widget _buildDescriptionCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -192,7 +191,7 @@ class BookDetailsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'وصف الكتاب',
+            "Book's description",
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -213,7 +212,7 @@ class BookDetailsScreen extends StatelessWidget {
     );
   }
 
-  /// الشريط السفلي الثابت لزر الاستعارة
+  //borrowing button
   Widget _buildBottomBar(BuildContext context, bool isAvailable) {
     return SafeArea(
       child: Padding(
@@ -222,7 +221,7 @@ class BookDetailsScreen extends StatelessWidget {
           onPressed: isAvailable ? onBorrowPressed : null,
           icon: const Icon(Icons.bookmark_add_outlined),
           label: Text(
-            isAvailable ? 'إضافة إلى طلبية الاستعارة' : 'الكتاب غير متوفر حالياً',
+            isAvailable ? 'Add to the borrowing request' : 'The book is currently unavailableً',
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
           ),
           style: ElevatedButton.styleFrom(

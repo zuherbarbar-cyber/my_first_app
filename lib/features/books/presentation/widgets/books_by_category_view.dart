@@ -1,13 +1,14 @@
+//واجهة عرض الكتب و البحث من خلال الاسم او التصنيف
+
 import 'package:flutter/material.dart';
 import 'package:my_first_app/core/theme/app_colors.dart';
 import 'package:my_first_app/features/books/presentation/models/book_preview_item.dart';
 
-/// واجهة عرض والبحث عن الكتب المتوفرة حسب اسم الكتاب أو التصنيف (UI + API Hooks)
 class BooksByCategoryView extends StatefulWidget {
 
   final List<String> categories;//API >> list of categories
 
-  final List<BookPreviewItem> books;//API >> list of avilable books
+  final List<BookPreviewItem> books;//API >> list of available books
 
   final ValueChanged<String>? onCategorySelected;//API call when you change the selected category
 
@@ -33,7 +34,7 @@ class BooksByCategoryView extends StatefulWidget {
 
 class _BooksByCategoryViewState extends State<BooksByCategoryView> {
   final TextEditingController _searchController = TextEditingController();
-  String _selectedCategory = 'الكل';
+  String _selectedCategory = 'All';
   String _searchQuery = '';
 
   @override
@@ -48,7 +49,7 @@ class _BooksByCategoryViewState extends State<BooksByCategoryView> {
     return widget.books.where((book) {
       final isAvailable = book.availableCount > 0;
       final matchesCategory =
-          _selectedCategory == 'الكل' || book.category == _selectedCategory;
+          _selectedCategory == 'All' || book.category == _selectedCategory;
 
       //search for a book by name or category
       final matchesSearch = query.isEmpty ||
@@ -116,7 +117,7 @@ class _BooksByCategoryViewState extends State<BooksByCategoryView> {
 
   //شريط التصنيف الافقي
   Widget _buildCategoriesBar() {
-    final allCategories = ['الكل', ...widget.categories];
+    final allCategories = ['All', ...widget.categories];
 
     return SizedBox(
       height: 42,
@@ -234,7 +235,7 @@ class _BooksByCategoryViewState extends State<BooksByCategoryView> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '${book.price.toStringAsFixed(0)} ل.س',
+                  '${book.price.toStringAsFixed(0)}s.p',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
@@ -242,7 +243,7 @@ class _BooksByCategoryViewState extends State<BooksByCategoryView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'المتوفر: ${book.availableCount}',
+                  'available: ${book.availableCount}',
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,

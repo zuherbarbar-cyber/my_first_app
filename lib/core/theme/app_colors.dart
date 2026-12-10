@@ -1,3 +1,5 @@
+//هاد الملف خاص بالالوان الموحدة لكل التطبيق
+
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {

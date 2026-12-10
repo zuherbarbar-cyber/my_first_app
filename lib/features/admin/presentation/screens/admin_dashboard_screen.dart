@@ -1,3 +1,5 @@
+//لوحة التحكم الخاص بصاحب المكتبة او الادمن
+
 import 'package:flutter/material.dart';
 import 'package:my_first_app/core/theme/app_colors.dart';
 import 'package:my_first_app/features/books/presentation/models/book_preview_item.dart';
@@ -7,8 +9,8 @@ import 'package:my_first_app/features/books/presentation/widgets/books_by_catego
 
 
 class AdminDashboardScreen extends StatefulWidget {
-  /// [API HOOK] يُستدعى عند ضغط الأدمن على تسجيل الخروج
-  final VoidCallback? onLogout;
+
+  final VoidCallback? onLogout;//API >> call when you logout
 
   const AdminDashboardScreen({super.key, this.onLogout});
 
@@ -20,7 +22,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _selectedIndex = 0;//رقم القسم المفتوح(0 للكتب و 1 لاضافة كتاب و2 ادارة التطبيقات)
   bool _isSavingBook = false;//حالة التحميل اذا اضفنا كتاب جديد
 
-  // [API HOOK] التصنيفات والكتب القادمة من السيرفر لاحقاً
+  //API
   final List<String> _categories = [
     'برمجة وهندسة برمجيات',
     'شبكات وحواسيب',
@@ -53,7 +55,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Future<void> _handleAddBook(NewBookDraft draft) async {
     setState(() => _isSavingBook = true);
 
-    // [API HOOK] هنا يرسل زميلك طلب POST لإضافة الكتاب إلى السيرفر
+    //API >> post request
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
 
@@ -63,7 +65,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       _books.insert(//من اجل اضافة الكتاب مباشرة في البداية
         0,
         BookPreviewItem(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),//لتةليد رقم للكتاب مباشرة
+          id: DateTime.now().millisecondsSinceEpoch.toString(),//لتوليد رقم للكتاب مباشرة
           title: draft.title,
           author: draft.author,
           availableCount: draft.availableCount,
@@ -76,7 +78,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تمت إضافة كتاب "${draft.title}" بنجاح')),
+      SnackBar(content: Text('The book "${draft.title}" has been successfully added')),
     );
   }
 
@@ -86,7 +88,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('لوحة تحكم صاحب المكتبة'),
+          title: const Text("The library Owner's control panel"),
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           actions: [
@@ -94,7 +96,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               onPressed: widget.onLogout,
               icon: const Icon(Icons.logout_rounded, color: Colors.white),
               label: const Text(
-                'تسجيل الخروج',
+                'Logout',
                 style: TextStyle(color: Colors.white),
               ),
             ),
@@ -120,17 +122,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 NavigationRailDestination(
                   icon: Icon(Icons.menu_book_outlined),
                   selectedIcon: Icon(Icons.menu_book_rounded),
-                  label: Text('الكتب والبحث'),
+                  label: Text('Books & search'),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.add_box_outlined),
                   selectedIcon: Icon(Icons.add_box_rounded),
-                  label: Text('إضافة كتاب'),
+                  label: Text('Add book'),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.receipt_long_outlined),
                   selectedIcon: Icon(Icons.receipt_long_rounded),
-                  label: Text('إدارة الطلبيات'),
+                  label: Text('App management'),
                 ),
               ],
             ),
@@ -180,7 +182,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       default:
         return const Center(
           child: Text(
-            'قسم إدارة الطلبيات وحالة الدفع — سنبنيه في الخطوة القادمة',
+            'هاد القسم للطلبات الباقية(يلي عليكم)',
             style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
           ),
         );
