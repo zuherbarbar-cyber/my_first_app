@@ -68,7 +68,7 @@ class _LoginFormCardState extends State<LoginFormCard> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      child: Form(//يجمع الحقول في حاوية واحدة غير مرئية
+      child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -43,7 +43,7 @@ class BookDetailsScreen extends StatelessWidget {
     );
   }
 
-  /// البطاقة العلوية: أيقونة الكتاب، العنوان، المؤلف، والتصنيف
+  //top card with book icon, address, author and classification
   Widget _buildHeaderCard(bool isAvailable) {
     return Container(
       padding: const EdgeInsets.all(20),

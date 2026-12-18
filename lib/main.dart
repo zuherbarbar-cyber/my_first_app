@@ -28,7 +28,7 @@ class LibraryMobileApp extends StatelessWidget {
   }
 }
 
-/// 1. شاشة المصادقة (تسجيل الدخول + إنشاء الحساب)
+//login screen + register screen
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -47,7 +47,7 @@ class _AuthScreenState extends State<AuthScreen> {
       _errorMessage = null;
     });
 
-    // [API HOOK] هنا يرسل زميلك طلب تسجيل الدخول ويحفظ الـ Token
+    // API هون يرسل طلب تسجيل الدخول ويحفظ الـ
     await Future.delayed(const Duration(milliseconds: 1000));
     if (!mounted) return;
 
@@ -70,7 +70,7 @@ class _AuthScreenState extends State<AuthScreen> {
       _errorMessage = null;
     });
 
-    // [API HOOK] هنا يرسل زميلك طلب إنشاء الحساب الجديد
+    // API هون يرسل طلب إنشاء الحساب الجديد
     await Future.delayed(const Duration(milliseconds: 1000));
     if (!mounted) return;//فحص امان يتاكد اذا كانت الشاشة موجودة اثناء انتظار الطلب
 
@@ -84,7 +84,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isLoginMode ? 'تسجيل الدخول' : 'إنشاء حساب جديد'),
+        title: Text(_isLoginMode ? 'Login' : 'Create a new account'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -119,8 +119,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 }
-
-/// 2. الشاشة الرئيسية للمستعير (تصفح الكتب + الاستعارة + تسجيل الخروج)
+//home screen for user(books, borrowing and logout)
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -131,7 +130,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;//0>>book  1>>borrow
 
-  // [API HOOK] سيتم استبدال هذه القوائم بالبيانات القادمة من السيرفر
+  // API سيتم استبدال هذه القوائم بالبيانات القادمة من السيرفر
   static const List<String> _sampleCategories = [
     'برمجة وهندسة برمجيات',
     'شبكات وحواسيب',
@@ -166,7 +165,8 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   void _handleLogout() {
-    // [API HOOK] هنا يرسل زميلك طلب تسجيل الخروج ويحذف الـ Token المحفوظ
+    // API هون يرسل طلب تسجيل الخروج
+    //ويخذف ال Token
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const AuthScreen()),
@@ -190,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onBorrowPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('تمت إضافة "${book.title}" إلى طلبية الاستعارة'),
+                        content: Text('Added "${book.title}" to the borrowing order'),
                       ),
                     );
                   },
@@ -206,9 +206,9 @@ class _HomeScreenState extends State<HomeScreen> {
           child: BorrowBookSelector(
             books: _sampleBooks,
             onBorrowSubmitted: () {
-              // [API HOOK] هنا يُرسل طلب الاستعارة للسيرفر
+              // API هون يُرسل طلب الاستعارة للسيرفر
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('تم إرسال طلب الاستعارة بنجاح')),
+                const SnackBar(content: Text('The borrowing request was successfully sent')),
               );
             },
           ),
@@ -218,12 +218,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_currentIndex == 0 ? 'تصفح الكتب' : 'استعارة كتاب'),
+        title: Text(_currentIndex == 0 ? 'Browse the book' : 'Borrowing book'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            tooltip: 'تسجيل الخروج',
+            tooltip: 'Logout',
             icon: const Icon(Icons.logout_rounded),
             onPressed: _handleLogout,
           ),
@@ -237,11 +237,11 @@ class _HomeScreenState extends State<HomeScreen> {
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.menu_book_rounded),
-            label: 'الكتب',
+            label: 'Books',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.bookmark_add_outlined),
-            label: 'استعارة',
+            label: 'Borrow',
           ),
         ],
       ),
