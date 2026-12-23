@@ -8,6 +8,7 @@ import 'package:my_first_app/features/books/presentation/widgets/books_by_catego
 import 'package:my_first_app/features/borrow/presentation/widgets/borrow_book_selector.dart';
 import 'package:my_first_app/features/books/presentation/screen/book_details_screen.dart';
 import 'package:my_first_app/features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'package:my_first_app/features/auth/presentation/screens/otp_verification_screen.dart';
 
 void main() {
   runApp(const LibraryMobileApp());
@@ -64,21 +65,63 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  Future<void> _handleRegister(String phone, String password) async {
+  Future<void> _handleRegister(RegisterDraft draft) async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
-    // API هون يرسل طلب إنشاء الحساب الجديد
+    // [API HOOK] هنا يرسل زميلك طلب POST /register ببيانات draft ويولّد الباك إند رمز OTP
     await Future.delayed(const Duration(milliseconds: 1000));
-    if (!mounted) return;//فحص امان يتاكد اذا كانت الشاشة موجودة اثناء انتظار الطلب
+    if (!mounted) return;
 
-    Navigator.pushReplacement(
+    setState(() => _isLoading = false);
+
+    // رسالة تجريبية مؤقتة لمعرفة الرمز أثناء الاختبار المحلي
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('للتجربة: رمز التحقق (OTP) هو 123456')),
+    );
+
+    _openOtpScreen(destination: draft.email);
+  }
+
+  /// دالة مشتركة لفتح شاشة الـ OTP (تُستخدم بعد إنشاء الحساب، أو عند أول دخول لحساب غير مفعّل)
+  Future<void> _openOtpScreen({required String destination}) async {
+    Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(
+        builder: (_) =>
+            OtpVerificationScreen(
+              destination: destination,
+              onVerifyOtp: (otp) async {
+                // [API HOOK] هنا يرسل زميلك طلب POST /verify-otp للتأكد من الرمز وحفظ الـ Token
+                await Future.delayed(const Duration(milliseconds: 800));
+                if (otp == '123456') {
+                  return null; // null يعني نجح التحقق
+                }
+                return 'رمز التحقق غير صحيح (للتجربة أدخل 123456)';
+              },
+              onResendOtp: () async {
+                // [API HOOK] هنا يرسل زميلك طلب إعادة إرسال الرمز
+                await Future.delayed(const Duration(milliseconds: 600));
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('تم إعادة إرسال الرمز: 123456')),
+                );
+              },
+              onVerificationSuccess: () {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const HomeScreen()),
+                      (_) => false,
+                );
+              },
+            ),
+      ),
     );
   }
+
+
 
   @override
   Widget build(BuildContext context) {
