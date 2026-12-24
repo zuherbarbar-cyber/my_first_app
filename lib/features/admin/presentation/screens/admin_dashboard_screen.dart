@@ -1,16 +1,16 @@
 //لوحة التحكم الخاص بصاحب المكتبة او الادمن
-
 import 'package:flutter/material.dart';
+import 'package:my_first_app/Requests/requests.dart';
 import 'package:my_first_app/core/theme/app_colors.dart';
 import 'package:my_first_app/features/books/presentation/models/book_preview_item.dart';
 import 'package:my_first_app/features/books/presentation/screen/book_details_screen.dart';
 import 'package:my_first_app/features/books/presentation/widgets/add_book_form_card.dart';
 import 'package:my_first_app/features/books/presentation/widgets/books_by_category_view.dart';
-
+import 'package:my_first_app/features/borrow/presentation/widgets/borrow_models.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
-
-  final VoidCallback? onLogout;//API >> call when you logout
+  /// [API HOOK] Called when admin logs out
+  final VoidCallback? onLogout;
 
   const AdminDashboardScreen({super.key, this.onLogout});
 
@@ -19,16 +19,16 @@ class AdminDashboardScreen extends StatefulWidget {
 }
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
-  int _selectedIndex = 0;//رقم القسم المفتوح(0 للكتب و 1 لاضافة كتاب و2 ادارة التطبيقات)
-  bool _isSavingBook = false;//حالة التحميل اذا اضفنا كتاب جديد
+  int _selectedIndex = 0; // 0: Books, 1: Add book, 2: Orders management
+  bool _isSavingBook = false;
 
-  //API
+  // [API HOOK] Categories and books loaded from backend
   final List<String> _categories = [
-    'برمجة وهندسة برمجيات',
-    'شبكات وحواسيب',
-    'أدب ورواية',
-    'علوم ورياضيات',
-    'تاريخ وفلسفة',
+    'Software Engineering',
+    'Computer Networks',
+    'Literature & Novels',
+    'Science & Math',
+    'History & Philosophy',
   ];
 
   final List<BookPreviewItem> _books = [
@@ -37,35 +37,49 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       title: 'Clean Code',
       author: 'Robert C. Martin',
       availableCount: 4,
-      category: 'برمجة وهندسة برمجيات',
+      category: 'Software Engineering',
       price: 25000,
-      description: 'دليل عملي لكتابة كود برمجي نظيف وسهل الصيانة.',
+      description: 'A practical guide to writing clean, maintainable code.',
     ),
     const BookPreviewItem(
       id: '2',
       title: 'Computer Networks',
       author: 'Andrew S. Tanenbaum',
       availableCount: 2,
-      category: 'شبكات وحواسيب',
+      category: 'Computer Networks',
       price: 30000,
-      description: 'مرجع شامل في أساسيات وبروتوكولات شبكات الحاسوب.',
+      description: 'Comprehensive reference on computer networking protocols.',
     ),
   ];
+
+  /// Syncs displayed book quantities with live stock in requestsStore
+  List<BookPreviewItem> _liveBooks() => _books
+      .map(
+        (b) => BookPreviewItem(
+      id: b.id,
+      title: b.title,
+      author: b.author,
+      availableCount: requestsStore.stockOf(b),
+      category: b.category,
+      price: b.price,
+      description: b.description,
+    ),
+  )
+      .toList();
 
   Future<void> _handleAddBook(NewBookDraft draft) async {
     setState(() => _isSavingBook = true);
 
-    //API >> post request
+    // [API HOOK] POST /api/books
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
 
     setState(() {
       _isSavingBook = false;
-      // نضيف الكتاب للقائمة محلياً للتجربة الفورية
-      _books.insert(//من اجل اضافة الكتاب مباشرة في البداية
+      _books.insert(
         0,
         BookPreviewItem(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),//لتوليد رقم للكتاب مباشرة
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
           title: draft.title,
           author: draft.author,
           availableCount: draft.availableCount,
@@ -74,78 +88,75 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           description: draft.description,
         ),
       );
-      _selectedIndex = 0; // نعود لقائمة الكتب لنرى الكتاب المضاف فوراً
+      _selectedIndex = 0;
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('The book "${draft.title}" has been successfully added')),
+      SnackBar(content: Text('Book "${draft.title}" added successfully')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text("The library Owner's control panel"),
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          actions: [
-            TextButton.icon(
-              onPressed: widget.onLogout,
-              icon: const Icon(Icons.logout_rounded, color: Colors.white),
-              label: const Text(
-                'Logout',
-                style: TextStyle(color: Colors.white),
-              ),
+    final isWide = MediaQuery.of(context).size.width >= 900;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Library Admin Dashboard'),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        actions: [
+          TextButton.icon(
+            onPressed: widget.onLogout,
+            icon: const Icon(Icons.logout_rounded, color: Colors.white),
+            label: const Text(
+              'Logout',
+              style: TextStyle(color: Colors.white),
             ),
-            const SizedBox(width: 12),
-          ],
-        ),
-        body: Row(
-          children: [
-            // القائمة الجانبية الخاصة بالويب
-            NavigationRail(
-              selectedIndex: _selectedIndex,
-              extended: MediaQuery.of(context).size.width >= 900,//من اجل ان تتجاوب مع المساحة
-              backgroundColor: AppColors.surface,
-              selectedIconTheme: const IconThemeData(color: AppColors.primary),
-              selectedLabelTextStyle: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-              ),
-              onDestinationSelected: (index) {
-                setState(() => _selectedIndex = index);
-              },
-              destinations: const [
-                NavigationRailDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book_rounded),
-                  label: Text('Books & search'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.add_box_outlined),
-                  selectedIcon: Icon(Icons.add_box_rounded),
-                  label: Text('Add book'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.receipt_long_outlined),
-                  selectedIcon: Icon(Icons.receipt_long_rounded),
-                  label: Text('App management'),
-                ),
-              ],
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: _selectedIndex,
+            extended: isWide,
+            backgroundColor: AppColors.surface,
+            selectedIconTheme: const IconThemeData(color: AppColors.primary),
+            selectedLabelTextStyle: const TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.bold,
             ),
-            const VerticalDivider(width: 1, color: AppColors.border),//خط عامودي رفيع
-            // منطقة عرض المحتوى الرئيسي
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: _buildSelectedSection(),
+            onDestinationSelected: (index) {
+              setState(() => _selectedIndex = index);
+            },
+            destinations: const [
+              NavigationRailDestination(
+                icon: Icon(Icons.menu_book_outlined),
+                selectedIcon: Icon(Icons.menu_book_rounded),
+                label: Text('Books & Search'),
               ),
+              NavigationRailDestination(
+                icon: Icon(Icons.add_box_outlined),
+                selectedIcon: Icon(Icons.add_box_rounded),
+                label: Text('Add Book'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.receipt_long_outlined),
+                selectedIcon: Icon(Icons.receipt_long_rounded),
+                label: Text('Orders'),
+              ),
+            ],
+          ),
+          const VerticalDivider(width: 1, color: AppColors.border),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.all(isWide ? 24 : 12),
+              child: _buildSelectedSection(),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -153,22 +164,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Widget _buildSelectedSection() {
     switch (_selectedIndex) {
       case 0:
-        return BooksByCategoryView(
-          categories: _categories,
-          books: _books,
-          onBookTap: (book) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => BookDetailsScreen(book: book),
-              ),
+        return ListenableBuilder(
+          listenable: requestsStore,
+          builder: (context, _) {
+            return BooksByCategoryView(
+              categories: _categories,
+              books: _liveBooks(),
+              onBookTap: (book) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => BookDetailsScreen(book: book),
+                  ),
+                );
+              },
             );
           },
         );
       case 1:
         return Center(
           child: SingleChildScrollView(
-            child: ConstrainedBox(//يعطي عرض محدد من  اجل ان لا تاخذ الشاشة كاملة
+            child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 650),
               child: AddBookFormCard(
                 categories: _categories,
@@ -180,10 +196,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         );
       case 2:
       default:
-        return const Center(
-          child: Text(
-            'هاد القسم للطلبات الباقية(يلي عليكم)',
-            style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
+        return  Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 800),
+            child: OwnerOrdersPage(),
           ),
         );
     }
