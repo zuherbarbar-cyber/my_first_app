@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:my_first_app/core/theme/app_colors.dart';
 import 'package:my_first_app/features/books/presentation/models/book_preview_item.dart';
 import 'package:my_first_app/features/borrow/presentation/widgets/borrow_models.dart';
+import 'package:my_first_app/features/wallet/presentation/screens/payment_screen.dart';
 
 /// Requirement 3: Create a borrow request with return dates per book
 class NewBorrowRequestPage extends StatefulWidget {
@@ -237,6 +238,32 @@ class _MyOrderCard extends StatelessWidget {
 
   const _MyOrderCard({required this.order});
 
+  Future<void> _openPayment(BuildContext context) async {
+    final bool? paid = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PaymentScreen(
+          orderId: order.id,
+          amount: order.totalPrice,
+          onPaySubmitted: (draft) async {
+            // [API HOOK] POST /api/wallet/pay (send draft.toJson())
+            await Future.delayed(const Duration(milliseconds: 900));
+            requestsStore.changePayment(order, PaymentState.paid);
+            return null; // null means payment succeeded
+          },
+        ),
+      ),
+    );
+
+    if (paid == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Order #${order.id} paid successfully'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -299,6 +326,28 @@ class _MyOrderCard extends StatelessWidget {
             ),
           ),
           const Divider(height: 20, color: AppColors.border),
+          Row(
+            children: [
+              const Text(
+                'Total:',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                fmtPrice(order.totalPrice),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1B7F4C),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -315,6 +364,28 @@ class _MyOrderCard extends StatelessWidget {
               ),
             ],
           ),
+          if (order.payment == PaymentState.unpaid) ...[
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _openPayment(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1B7F4C),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                icon: const Icon(Icons.credit_card_rounded, size: 18),
+                label: const Text(
+                  'Pay Now',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

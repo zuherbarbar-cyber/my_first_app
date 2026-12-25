@@ -37,6 +37,7 @@ dependencies:
   awesome_dialog: ^3.3.0
   http: ^1.6.0
   drop_down_list: ^2.1.1
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:

@@ -82,6 +82,12 @@ class BorrowRequest {
       this.items, {
         this.borrowerName = 'Library Member',
       });
+
+  /// Calculates the total required amount for all books in this order
+  double get totalPrice => items.fold<double>(
+    0,
+        (sum, item) => sum + (item.book.price ?? 0).toDouble(),
+  );
 }
 
 class RequestsStore extends ChangeNotifier {
@@ -152,4 +158,14 @@ String fmtDate(DateTime d) {
   final month = d.month.toString().padLeft(2, '0');
   final day = d.day.toString().padLeft(2, '0');
   return '${d.year}/$month/$day';
+}
+
+//لتنسيق الارقام بالفواصل
+String fmtPrice(double amount) {
+  final rounded = amount.round().toString();
+  final formatted = rounded.replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+        (_) => ',',
+  );
+  return '$formatted SYP';
 }
