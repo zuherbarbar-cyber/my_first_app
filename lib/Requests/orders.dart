@@ -5,6 +5,7 @@ import 'package:my_first_app/core/theme/app_colors.dart';
 import 'package:my_first_app/features/books/presentation/models/book_preview_item.dart';
 import 'package:my_first_app/features/borrow/presentation/widgets/borrow_models.dart';
 import 'package:my_first_app/features/wallet/presentation/screens/payment_screen.dart';
+import 'package:my_first_app/features/wallet/presentation/screens/payment_screen.dart';
 
 /// Requirement 3: Create a borrow request with return dates per book
 class NewBorrowRequestPage extends StatefulWidget {
@@ -239,26 +240,45 @@ class _MyOrderCard extends StatelessWidget {
   const _MyOrderCard({required this.order});
 
   Future<void> _openPayment(BuildContext context) async {
-    final bool? paid = await Navigator.push<bool>(
+    final bool? submitted = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => PaymentScreen(
           orderId: order.id,
-          amount: order.totalPrice,
-          onPaySubmitted: (draft) async {
-            // [API HOOK] POST /api/wallet/pay (send draft.toJson())
-            await Future.delayed(const Duration(milliseconds: 900));
-            requestsStore.changePayment(order, PaymentState.paid);
-            return null; // null means payment succeeded
+          onLoadPaymentInfo: (orderId) async {
+            // [API HOOK] GET /api/orders/$orderId/payment-info
+            // Replace mock below with ShamCashPaymentInfo.fromJson(response.data)
+            await Future.delayed(const Duration(milliseconds: 500));
+            return ShamCashPaymentInfo(
+              amount: order.totalPrice,
+              accountNumber: 'SHAM-963991234567',
+              qrImageUrl: '', // Backend will supply the real QR image URL
+              accountName: 'University Library - Sham Cash',
+            );
+          },
+          onSubmitReceipt: ({
+            required imageBytes,
+            required fileName,
+          }) async {
+            // [API HOOK] POST /api/orders/${order.id}/receipt (Multipart upload)
+            await Future.delayed(const Duration(milliseconds: 800));
+            requestsStore.submitReceipt(
+              order: order,
+              imageBytes: imageBytes,
+              fileName: fileName,
+            );
+            return null;
           },
         ),
       ),
     );
 
-    if (paid == true && context.mounted) {
+    if (submitted == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Order #${order.id} paid successfully'),
+          content: Text(
+            'Receipt submitted for Order #${order.id} — waiting for owner approval',
+          ),
         ),
       );
     }
@@ -266,6 +286,9 @@ class _MyOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canPay = order.payment == PaymentState.unpaid ||
+        order.payment == PaymentState.rejected;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -364,7 +387,41 @@ class _MyOrderCard extends StatelessWidget {
               ),
             ],
           ),
-          if (order.payment == PaymentState.unpaid) ...[
+          if (order.payment == PaymentState.pendingApproval) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFD97706).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: const Color(0xFFD97706).withValues(alpha: 0.3),
+                ),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.hourglass_bottom_rounded,
+                    size: 18,
+                    color: Color(0xFFD97706),
+                  ),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Waiting for library owner approval',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFD97706),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (canPay) ...[
             const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,
@@ -378,10 +435,15 @@ class _MyOrderCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                icon: const Icon(Icons.credit_card_rounded, size: 18),
-                label: const Text(
-                  'Pay Now',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                icon: const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 18,
+                ),
+                label: Text(
+                  order.payment == PaymentState.rejected
+                      ? 'Resubmit Sham Cash Receipt'
+                      : 'Pay via Sham Cash',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ),

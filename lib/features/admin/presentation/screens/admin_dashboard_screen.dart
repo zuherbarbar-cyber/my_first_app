@@ -7,6 +7,7 @@ import 'package:my_first_app/features/books/presentation/screen/book_details_scr
 import 'package:my_first_app/features/books/presentation/widgets/add_book_form_card.dart';
 import 'package:my_first_app/features/books/presentation/widgets/books_by_category_view.dart';
 import 'package:my_first_app/features/borrow/presentation/widgets/borrow_models.dart';
+import 'package:my_first_app/features/wallet/presentation/screens/admin_receipts_page.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   /// [API HOOK] Called when admin logs out
@@ -147,6 +148,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 selectedIcon: Icon(Icons.receipt_long_rounded),
                 label: Text('Orders'),
               ),
+              NavigationRailDestination(
+                  icon: Icon(Icons.receipt_outlined),
+                  selectedIcon: Icon(Icons.receipt_rounded),
+                  label: Text('Receipts')
+              ),
             ],
           ),
           const VerticalDivider(width: 1, color: AppColors.border),
@@ -195,13 +201,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ),
         );
       case 2:
-      default:
         return  Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 800),
             child: OwnerOrdersPage(),
           ),
         );
+      case 3:
+        default:
+          return  Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 800),
+              child: AdminReceiptsPage(),
+            ),
+          );
     }
   }
 }
